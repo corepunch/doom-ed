@@ -59,7 +59,7 @@ Build the main executable:
 make
 ```
 
-This builds `build/bin/doom-ed` and links `./doom-ed` to it. Keep the adjacent `build/lib` and `build/share` directories with the executable.
+This builds `build/bin/doom-ed` and links `./doom-ed` to it. Keep the `ui/build/lib` and `build/share` directories with the executable.
 
 ### Clean Build Artifacts
 
