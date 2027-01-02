@@ -7,7 +7,7 @@
 #include <mapview/sprites.h>
 #include <mapview/console.h>
 #include <editor/editor.h>
-#include <ui/kernel/joystick.h>
+#include <orion/kernel/joystick.h>
 
 // External references to context (defined in ui/kernel)
 // Global mouse position (updated from mouse events)

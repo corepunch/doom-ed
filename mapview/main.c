@@ -3,8 +3,8 @@
 #include <mapview/console.h>
 #include <editor/editor.h>
 #include <mapview/gamefont.h>
-#include <ui/kernel/kernel.h>
-#include <ui/gem_magic.h>
+#include <orion/kernel/kernel.h>
+#include <orion/gem.h>
 
 #define SCREEN_WIDTH 720
 #define SCREEN_HEIGHT 480

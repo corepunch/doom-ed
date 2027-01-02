@@ -6,8 +6,8 @@
 #include <mapview/sprites.h>
 #include <mapview/console.h>
 #include <editor/editor.h>
-#include <ui/user/user.h>
-#include <ui/user/draw.h>
+#include <orion/user/user.h>
+#include <orion/user/draw.h>
 
 game_t *g_game = NULL;
 
@@ -206,7 +206,7 @@ void draw_dungeon(window_t const *win, bool draw_pixel) {
   game_t *game = win->userdata;
   
   if (game->map.num_vertices == 0) {
-    fill_rect(get_sys_color(brWindowBg), R(0, 0, win->frame.w, win->frame.h));
+    fill_rect(get_sys_color(brWorkspaceBg), R(0, 0, win->frame.w, win->frame.h));
     return;
   }
 

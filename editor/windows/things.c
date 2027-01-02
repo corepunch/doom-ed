@@ -25,19 +25,19 @@ int get_texture_at_point(struct texture_layout_s* layout, int x, int y);
 #define NUM_THINGGROUPS (int)(sizeof(ed_thinggroups)/sizeof(*ed_thinggroups))
 #define NUM_THINGS      (int)(sizeof(ed_things)/sizeof(*ed_things))
 
-static const int thinggroup_icons[] = {
-  sysicon_character, // Player
-  sysicon_enemy,     // Monster
-  sysicon_sword,     // Weapon
-  sysicon_ammo,      // Ammunition
-  sysicon_heart,     // Health & Armor
-  sysicon_star,      // Bonus
-  sysicon_key_c,     // Key
-  sysicon_puzzle,    // Puzzle Piece
-  sysicon_tile,      // Decoration
-  sysicon_terrain,   // Natural
-  sysicon_sound,     // Sounds
-  sysicon_tag_id,    // OTHER
+static const char *const thinggroup_icons[] = {
+  "user", // Player
+  "warning-hexagon",     // Monster
+  "precision-tool",     // Weapon
+  "package",      // Ammunition
+  "heart",     // Health & Armor
+  "star",      // Bonus
+  "lock",     // Key
+  "puzzle",    // Puzzle Piece
+  "view-grid",      // Decoration
+  "map",   // Natural
+  "sound-high",     // Sounds
+  "list",    // OTHER
 };
 #define THING_LABEL_HEIGHT 16
 
@@ -52,7 +52,14 @@ result_t win_things(window_t *win, uint32_t msg, uint32_t wparam, void *lparam) 
     case evCreate: {
       toolbar_item_t but[NUM_THINGGROUPS];
       for (int i = 0; i < NUM_THINGGROUPS; i++) {
-        but[i] = (toolbar_item_t){ TOOLBAR_ITEM_BUTTON, i, thinggroup_icons[i], 0, 0, NULL };
+        but[i] = (toolbar_item_t){
+          .type = TOOLBAR_ITEM_BUTTON,
+          .ident = i,
+          .icon = thinggroup_icons[i],
+          .style = TBSTYLE_CHECKGROUP,
+          .tooltip = ed_thinggroups[i].name,
+          .state = i == 0 ? TBSTATE_CHECKED : 0,
+        };
       }
       win->flags |= WINDOW_TOOLBAR;
       win->userdata2 = lparam;
@@ -66,10 +73,10 @@ result_t win_things(window_t *win, uint32_t msg, uint32_t wparam, void *lparam) 
           uint16_t n = win->frame.w / THING_SIZE;
           uint16_t x = (j % n) * THING_SIZE;
           uint16_t y = (j / n) * (THING_SIZE+THING_LABEL_HEIGHT);
-          uint16_t tx = x + (THING_SIZE-strwidth(ed_things[i].sprite))/2;
+          uint16_t tx = x + (THING_SIZE-text_strwidth("Caption", ed_things[i].sprite))/2;
           irect16_t r = fit_sprite(spr, &(irect16_t){ x, y, THING_SIZE, THING_SIZE });
           draw_rect(spr->texture, r);
-          draw_text_small(ed_things[i].sprite, tx, y + THING_SIZE+4, get_sys_color(brTextNormal));
+          draw_text("Caption", ed_things[i].sprite, tx, y + THING_SIZE+4, get_sys_color(brTextNormal));
           j++;
         }
       }
@@ -95,9 +102,9 @@ result_t win_things(window_t *win, uint32_t msg, uint32_t wparam, void *lparam) 
         }
       }
       return true;
-    case tbButtonClick:
-      win->cursor_pos = wparam;
-      send_message(win, tbSetActiveButton, wparam, NULL);
+    case evCommand:
+      if (HIWORD(wparam) != btnClicked || LOWORD(wparam) >= NUM_THINGGROUPS) return false;
+      win->cursor_pos = LOWORD(wparam);
       invalidate_window(win);
       return true;
   }

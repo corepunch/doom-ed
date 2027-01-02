@@ -2,8 +2,8 @@
 // Moved from ui/user/text.c to keep game-specific code in mapview
 
 #include <mapview/gl_compat.h>
-#include <ui/user/rect.h>
-#include <ui/user/draw.h>
+#include <orion/user/rect.h>
+#include <orion/user/draw.h>
 #include <stdarg.h>
 #include <stdbool.h>
 #include <stdio.h>

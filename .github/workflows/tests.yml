@@ -24,12 +24,12 @@ jobs:
       if: runner.os == 'Linux'
       run: |
         sudo apt-get update
-        sudo apt-get install -y build-essential libsdl2-dev libcglm-dev liblua5.4-dev
+        sudo apt-get install -y build-essential libcglm-dev liblua5.4-dev libgl1-mesa-dev libx11-dev libegl-dev libxml2-dev libcurl4-openssl-dev libpng-dev pkg-config
     
     - name: Install dependencies (macOS)
       if: runner.os == 'macOS'
       run: |
-        brew install sdl2 cglm lua
+        brew install cglm lua
     
     - name: Run tests
       run: make test

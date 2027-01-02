@@ -1,6 +1,6 @@
 #include <limits.h>
 
-#include <ui/platform/platform.h>
+#include <platform/platform.h>
 #include <mapview/map.h>
 #include <editor/editor.h>
 

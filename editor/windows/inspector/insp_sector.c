@@ -51,28 +51,31 @@ mapsector_t *selected_sector(game_t *game) {
 //  send_message(cb, CB_SETCURSEL, 2, NULL);
 //}
 
-static toolbar_item_t but[] = {
-  { TOOLBAR_ITEM_BUTTON, EditModeSelect,   sysicon_cursor, 0, 0, NULL },
-  { TOOLBAR_ITEM_BUTTON, EditModeVertices, sysicon_node,   0, 0, NULL },
-  { TOOLBAR_ITEM_BUTTON, EditModeThings,   sysicon_entity, 0, 0, NULL },
-  { TOOLBAR_ITEM_BUTTON, EditModeSounds,   sysicon_sound,  0, 0, NULL },
-};
-
 void set_selection_mode(editor_state_t *editor, int mode);
 
 result_t win_dummy(window_t *win, uint32_t msg, uint32_t wparam, void *lparam) {
   editor_state_t *editor = get_editor();
   switch (msg) {
-    case evCreate:
-      send_message(win, tbSetItems, sizeof(but)/sizeof(*but), but);      
+    case evCreate: {
+      toolbar_item_t buttons[] = {
+        {.type = TOOLBAR_ITEM_BUTTON, .ident = EditModeSelect, .icon = "cursor-pointer", .style = TBSTYLE_CHECKGROUP},
+        {.type = TOOLBAR_ITEM_BUTTON, .ident = EditModeVertices, .icon = "path-arrow", .style = TBSTYLE_CHECKGROUP},
+        {.type = TOOLBAR_ITEM_BUTTON, .ident = EditModeThings, .icon = "cube", .style = TBSTYLE_CHECKGROUP},
+        {.type = TOOLBAR_ITEM_BUTTON, .ident = EditModeSounds, .icon = "sound-high", .style = TBSTYLE_CHECKGROUP},
+      };
+      for (size_t i = 0; i < sizeof(buttons) / sizeof(*buttons); ++i) {
+        if (editor && buttons[i].ident == editor->sel_mode) buttons[i].state = TBSTATE_CHECKED;
+      }
+      send_message(win, tbSetItems, sizeof(buttons) / sizeof(*buttons), buttons);
       return true;
+    }
     case evPaint:
-      draw_text_small("Nothing selected", 5, 5, get_sys_color(brDarkEdge));
-      draw_text_small("Nothing selected", 4, 4, get_sys_color(brTextNormal));
+      draw_text("Caption", "Nothing selected", 5, 5, get_sys_color(brDarkEdge));
+      draw_text("Caption", "Nothing selected", 4, 4, get_sys_color(brTextNormal));
       return true;
-    case tbButtonClick:
-      send_message(win, tbSetActiveButton, wparam, NULL);
-      set_selection_mode(editor, wparam);
+    case evCommand:
+      if (HIWORD(wparam) != btnClicked) return false;
+      set_selection_mode(editor, LOWORD(wparam));
       invalidate_window(win);
       return true;
     default:
