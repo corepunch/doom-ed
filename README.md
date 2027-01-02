@@ -34,12 +34,12 @@ A modern open-source level editor for classic DOOM games, built with C and the [
 
 **Linux (Ubuntu/Debian):**
 ```bash
-sudo apt-get install build-essential libcglm-dev libgl1-mesa-dev
+sudo apt-get install build-essential libcglm-dev liblua5.4-dev libgl1-mesa-dev libx11-dev libegl-dev libxml2-dev libcurl4-openssl-dev libpng-dev pkg-config
 ```
 
 **macOS:**
 ```bash
-brew install cglm
+brew install cglm lua
 ```
 
 OpenGL is included with Xcode Command Line Tools on macOS.
@@ -59,7 +59,7 @@ Build the main executable:
 make
 ```
 
-This will create the `doom-ed` executable in the current directory.
+This builds `build/bin/doom-ed` and links `./doom-ed` to it. Keep the adjacent `build/lib` and `build/share` directories with the executable.
 
 ### Clean Build Artifacts
 

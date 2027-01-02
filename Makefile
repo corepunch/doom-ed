@@ -3,9 +3,9 @@
 
 # Compiler and flags
 CC = gcc
-CFLAGS = -Wall -std=gnu17
+CFLAGS = -Wall -std=gnu17 -I$(UI_DIR) -MMD -MP
 LDFLAGS = -lm
-LIBS = -Lui/build/lib -lplatform # Populated by platform-specific sections below
+LIBS = -L$(BUILD_DIR)/lib -lscript -lcommctl -lcommdlg -luser -lkernel -lplatform
 
 # Platform detection
 UNAME_S := $(shell uname -s)
@@ -14,12 +14,12 @@ ifeq ($(UNAME_S),Darwin)
   # macOS specific flags
   CFLAGS += -DGL_SILENCE_DEPRECATION
   CFLAGS += -I/opt/homebrew/include -I/usr/local/include -I/usr/local/opt/cglm/include
-  LDFLAGS += -L/opt/homebrew/lib -L/usr/local/lib
+  LDFLAGS += -Wl,-rpath,@loader_path/../lib -L/opt/homebrew/lib -L/usr/local/lib
   LIBS += -framework OpenGL
 else ifeq ($(UNAME_S),Linux)
   # Linux specific flags
   CFLAGS += -DGL_SILENCE_DEPRECATION -D__LINUX__ -fPIC
-  LDFLAGS += -L/usr/lib -L/usr/local/lib
+  LDFLAGS += -Wl,-rpath,'$$ORIGIN/../lib' -L/usr/lib -L/usr/local/lib
   LIBS += -lGL -lcglm
 endif
 
@@ -84,41 +84,26 @@ MAPVIEW_OBJS = $(MAPVIEW_SRCS:$(MAPVIEW_DIR)/%.c=$(BUILD_DIR)/mapview/%.o)
 EDITOR_OBJS = $(EDITOR_SRCS:$(EDITOR_DIR)/%.c=$(BUILD_DIR)/editor/%.o)
 HEXEN_OBJS = $(HEXEN_SRCS:$(HEXEN_DIR)/%.c=$(BUILD_DIR)/hexen/%.o)
 
-# Libraries (liborion built via ui/Makefile)
-# Note: ui/Makefile must build the library to ui/build/lib/ directory
-ifeq ($(UNAME_S),Darwin)
-  LIBORION = $(UI_DIR)/build/lib/liborion.dylib
-else
-  LIBORION = $(UI_DIR)/build/lib/liborion.so
-endif
-
 # All object files for main executable
 OBJS = $(MAPVIEW_OBJS) $(EDITOR_OBJS) $(HEXEN_OBJS)
 
-# Targets
-.PHONY: all clean test triangulate_test bbox_test bsp_test collision_test wad_test walls_test player_test liborion
+# Orion locates its libraries and shared resources relative to bin/.
+.PHONY: all clean test triangulate_test bbox_test bsp_test collision_test wad_test walls_test player_test liborion mapview
 
-all: liborion mapview
+all: doom-ed
+mapview: doom-ed
 
-# liborion library (built via ui/Makefile)
-liborion: $(LIBORION)
+liborion:
+	@if [ ! -f $(UI_DIR)/Makefile ]; then git submodule update --init --recursive $(UI_DIR); fi
+	$(MAKE) -C $(UI_DIR) BUILD_DIR="$(abspath $(BUILD_DIR))" library share
 
-$(LIBORION):
-	@if [ ! -f $(UI_DIR)/Makefile ]; then \
-		echo "Initializing $(UI_DIR) submodule..."; \
-		git submodule update --init --recursive $(UI_DIR); \
-	fi
-	@echo "Building liborion via ui/Makefile..."
-	@$(MAKE) -C $(UI_DIR) library
+$(OBJS): | liborion
+-include $(OBJS:.o=.d)
 
-# mapview executable (main executable)
-mapview: $(OBJS) $(LIBORION)
-	@mkdir -p $(dir $@)
-	$(CC) $(OBJS) $(LIBORION) $(LIBS) $(LDFLAGS) -o doom-ed
-	@echo "Built doom-ed executable"
-
-# Legacy target name (kept for compatibility)
-doom-ed: mapview
+doom-ed: $(OBJS) liborion
+	@mkdir -p $(BUILD_DIR)/bin
+	$(CC) $(OBJS) $(LIBS) $(LDFLAGS) -o $(BUILD_DIR)/bin/doom-ed
+	ln -sf $(BUILD_DIR)/bin/doom-ed $@
 
 # Object file rules
 $(BUILD_DIR)/mapview/%.o: $(MAPVIEW_DIR)/%.c
@@ -175,7 +160,6 @@ player_test: $(TESTS_DIR)/player_test.c
 
 # Clean
 clean:
-	-@if [ -f $(UI_DIR)/Makefile ]; then $(MAKE) -C $(UI_DIR) clean; fi
 	rm -rf $(BUILD_DIR) 
 	-rm -f triangulate_test bbox_test bsp_test collision_test wad_test walls_test player_test doom-ed
 	-test -f mapview && rm -f mapview || true

@@ -3,6 +3,6 @@
 
 // Compatibility header - console has been moved to UI framework
 // This header redirects to the new location
-#include <ui/commctl/commctl.h>
+#include <orion/commctl/commctl.h>
 
 #endif // __CONSOLE_H__

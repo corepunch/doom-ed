@@ -2,9 +2,9 @@
 #include <stdio.h>
 #include <math.h>
 
-#include <ui/user/user.h>
-#include <ui/user/messages.h>
-#include <ui/user/draw.h>
+#include <orion/user/user.h>
+#include <orion/user/messages.h>
+#include <orion/user/draw.h>
 
 #include <mapview/sprites.h>
 #include <mapview/map.h>
@@ -32,7 +32,7 @@ result_t win_sprite(window_t *win, uint32_t msg, uint32_t wparam, void *lparam) 
   mapside_texture_t const *tex;
   switch (msg) {
     case evPaint:
-      fill_rect(g_ui_runtime.focused == win ? get_sys_color(brFocusRing) : get_sys_color(brWindowBg), R(win->frame.x-2, win->frame.y-2, win->frame.w+4, win->frame.h+4));
+      fill_rect(g_ui_runtime.focused == win ? get_sys_color(brAccent) : get_sys_color(brWorkspaceBg), R(win->frame.x-2, win->frame.y-2, win->frame.w+4, win->frame.h+4));
       draw_button(win->frame, 1, 1, true);
       if (!*win->title) return false;
       if ((spr = find_sprite(win->title))) {

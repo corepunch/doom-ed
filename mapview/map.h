@@ -9,7 +9,7 @@
 
 #include <cglm/struct.h>
 
-#include <ui/ui.h>
+#include <orion/ui.h>
 
 #define OFFSET_OF(type, field) (void*)((size_t)&(((type *)0)->field))
 
@@ -373,7 +373,6 @@ struct window_s;
 
 void clear_window_children(window_t *win);
 void load_window_children(window_t *win, windef_t const *def);
-int send_message(window_t *win, uint32_t msg, uint32_t wparam, void *lparam);
 void post_message(window_t *win, uint32_t msg, uint32_t wparam, void *lparam);
 void invalidate_window(window_t *win);
 void set_window_item_text(window_t *win, uint32_t id, const char *fmt, ...);
