@@ -5,7 +5,7 @@
 CC = gcc
 CFLAGS = -Wall -std=gnu17 -I$(UI_DIR) -MMD -MP
 LDFLAGS = -lm
-LIBS = -L$(BUILD_DIR)/lib -lscript -lcommctl -lcommdlg -luser -lkernel -lplatform
+LIBS = -L$(UI_DIR)/build/lib -lscript -lcommctl -lcommdlg -luser -lkernel -lplatform
 
 # Platform detection
 UNAME_S := $(shell uname -s)
@@ -14,12 +14,12 @@ ifeq ($(UNAME_S),Darwin)
   # macOS specific flags
   CFLAGS += -DGL_SILENCE_DEPRECATION
   CFLAGS += -I/opt/homebrew/include -I/usr/local/include -I/usr/local/opt/cglm/include
-  LDFLAGS += -Wl,-rpath,@loader_path/../lib -L/opt/homebrew/lib -L/usr/local/lib
+  LDFLAGS += -Wl,-rpath,@loader_path/../../$(UI_DIR)/build/lib -L/opt/homebrew/lib -L/usr/local/lib
   LIBS += -framework OpenGL
 else ifeq ($(UNAME_S),Linux)
   # Linux specific flags
   CFLAGS += -DGL_SILENCE_DEPRECATION -D__LINUX__ -fPIC
-  LDFLAGS += -Wl,-rpath,'$$ORIGIN/../lib' -L/usr/lib -L/usr/local/lib
+  LDFLAGS += -Wl,-rpath,'$$ORIGIN/../../$(UI_DIR)/build/lib' -L/usr/lib -L/usr/local/lib
   LIBS += -lGL -lcglm
 endif
 
@@ -95,7 +95,7 @@ mapview: doom-ed
 
 liborion:
 	@if [ ! -f $(UI_DIR)/Makefile ]; then git submodule update --init --recursive $(UI_DIR); fi
-	$(MAKE) -C $(UI_DIR) BUILD_DIR="$(abspath $(BUILD_DIR))" library share
+	$(MAKE) -C $(UI_DIR) SHARE_DIR="$(abspath $(BUILD_DIR))/share" library share
 
 $(OBJS): | liborion
 -include $(OBJS:.o=.d)
