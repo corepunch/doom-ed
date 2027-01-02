@@ -3,7 +3,9 @@
 
 # Compiler and flags
 CC = gcc
-CFLAGS = -Wall -std=gnu17 -I$(UI_DIR) -MMD -MP
+PKG_CONFIG ?= pkg-config
+LIBXML_CFLAGS := $(shell $(PKG_CONFIG) --cflags libxml-2.0)
+CFLAGS = -Wall -std=gnu17 -I$(UI_DIR) $(LIBXML_CFLAGS) -MMD -MP
 LDFLAGS = -lm
 LIBS = -L$(UI_DIR)/build/lib -lscript -lcommctl -lcommdlg -luser -lkernel -lplatform
 
@@ -18,7 +20,7 @@ ifeq ($(UNAME_S),Darwin)
   LIBS += -framework OpenGL
 else ifeq ($(UNAME_S),Linux)
   # Linux specific flags
-  CFLAGS += -DGL_SILENCE_DEPRECATION -D__LINUX__ -fPIC
+  CFLAGS += -DGL_SILENCE_DEPRECATION -D__LINUX__ -DGL_GLEXT_PROTOTYPES=1 -fPIC
   LDFLAGS += -Wl,-rpath,'$$ORIGIN/../../$(UI_DIR)/build/lib' -L/usr/lib -L/usr/local/lib
   LIBS += -lGL -lcglm
 endif
